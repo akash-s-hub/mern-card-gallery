@@ -11,7 +11,7 @@ async function uploadToCloudinary(file, path) {
     const folder = path ? `trial-app-1/${path}` : `trial-app-1`;
 
     const stream = cloudinary.uploader.upload_stream(
-      { folder },
+      { folder, allowed_formats: ["jpg", "png", "webp"] },
       (error, result) => {
         if (error) {
           console.error("cloudinary upload error: ", error);

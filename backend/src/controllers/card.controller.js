@@ -1,7 +1,34 @@
 const mongoose = require("mongoose");
 const Card = require("../models/card.model");
 const { uploadToCloudinary, deleteFromCloudinary } = require("../services/cloudinary.service")
-const { validateFields } = require("../utils/validateFields")
+const { validateFields } = require("../utils/validateFields");
+const { calculateAge } = require("../utils/calculateAge");
+
+// FormData sends each line break as "\r\n" (2 characters), the browser counts 1
+const cleanBody = (body = {}) => ({
+  ...body,
+  ...(typeof body.bio === "string" && { bio: body.bio.replace(/\r\n/g, "\n") })
+})
+
+const findConflicts = async (email, phone, excludeId) => {
+  const notMe = excludeId ? { _id: { $ne: excludeId } } : {};
+  const [emailTaken, phoneTaken] = await Promise.all([
+    Card.findOne({ email, ...notMe }),
+    Card.findOne({ phone, ...notMe })
+  ])
+
+  const errors = {};
+  if (emailTaken) errors.email = "Email already exists";
+  if (phoneTaken) errors.phone = "Phone number already exists";
+  return errors;
+}
+
+const sendConflict = (res, errors) => res.status(409).json({
+  success: false,
+  message: Object.values(errors).join(" | "),
+  errors,
+  conflictErrors: Object.values(errors)
+})
 
 const getAllCards = async (req, res) => {
   const cards = await Card.find().sort({ createdAt: -1 });
@@ -26,7 +53,7 @@ const getCard = async (req, res) => {
   const card = await Card.findById(id);
 
   if (!card) {
-    return res.status(400).json({
+    return res.status(404).json({
       success: false,
       message: "card not found"
     })
@@ -40,11 +67,13 @@ const getCard = async (req, res) => {
 }
 
 const createCard = async (req, res) => {
-  const { fullname, email, country, phone, dob, age, gender, bio, newsletter } = req.body;
+  const body = cleanBody(req.body);
+  const { fullname, email, country, phone, dob, gender, bio, newsletter } = body;
 
-  const { valid, errors } = validateFields(req.body);
+  const { errors } = validateFields(body);
+  if (!req.file) errors.photo = "Photo is required!!";
 
-  if (!valid) {
+  if (Object.keys(errors).length > 0) {
     return res.status(400).json({
       success: false,
       message: "validation error",
@@ -52,31 +81,22 @@ const createCard = async (req, res) => {
     })
   }
 
-  const [emailTaken, phoneTaken] = await Promise.all([
-    Card.findOne({ email }),
-    Card.findOne({ phone })
-  ])
+  const conflicts = await findConflicts(email, phone);
+  if (Object.keys(conflicts).length > 0) return sendConflict(res, conflicts);
 
-  if (emailTaken || phoneTaken) {
-    const conflictErrors = [];
-    if (emailTaken) conflictErrors.push("Email already exists")
-    if (phoneTaken) conflictErrors.push("Phone number already exists")
-    return res.status(409).json({
-      success: false,
-      message: conflictErrors.join(" | "),
-      conflictErrors
+  const result = await uploadToCloudinary(req.file);
+
+  let newCard;
+  try {
+    newCard = await Card.create({
+      fullname, email, country, phone, dob, gender, bio, newsletter,
+      age: calculateAge(dob),
+      photoUrl: result.secure_url, photoPublicId: result.public_id
     })
+  } catch (error) {
+    await deleteFromCloudinary(result.public_id); // don't leave an unused image
+    throw error;
   }
-
-  let result;
-  if (req.file) {
-    result = await uploadToCloudinary(req.file)
-  }
-
-  const newCard = await Card.create({
-    fullname, email, country, phone, dob, age, gender, bio, newsletter,
-    photoUrl: result?.secure_url, photoPublicId: result?.public_id
-  })
 
   return res.status(201).json({
     success: true,
@@ -86,7 +106,8 @@ const createCard = async (req, res) => {
 }
 
 const editCard = async (req, res) => {
-  const { fullname, email, country, phone, dob, age, gender, bio, newsletter } = req.body;
+  const body = cleanBody(req.body);
+  const { fullname, email, country, phone, dob, gender, bio, newsletter } = body;
   const { id } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -99,13 +120,13 @@ const editCard = async (req, res) => {
   const card = await Card.findById(id);
 
   if (!card) {
-    return res.status(400).json({
+    return res.status(404).json({
       success: false,
       message: "card not found"
     })
   }
 
-  const { valid, errors } = validateFields(req.body);
+  const { valid, errors } = validateFields(body);
 
   if (!valid) {
     return res.status(400).json({
@@ -115,47 +136,48 @@ const editCard = async (req, res) => {
     })
   }
 
-  const [emailTaken, phoneTaken] = await Promise.all([
-    Card.findOne({ email, _id: { $ne: id } }),
-    Card.findOne({ phone, _id: { $ne: id } })
-  ])
-
-  if (emailTaken || phoneTaken) {
-    const conflictErrors = [];
-    if (emailTaken) conflictErrors.push("Email already exists");
-    if (phoneTaken) conflictErrors.push("Phone number already exists");
-    return res.status(409).json({
-      success: false,
-      message: conflictErrors.join(" | "),
-      conflictErrors
-    })
-  }
+  const conflicts = await findConflicts(email, phone, id);
+  if (Object.keys(conflicts).length > 0) return sendConflict(res, conflicts);
 
   const updateData = {
-    fullname, email, country, phone, dob, age, gender, bio, newsletter
+    fullname, email, country, phone, dob, gender, bio, newsletter,
+    age: calculateAge(dob)
   }
 
   let result;
   if (req.file) {
     result = await uploadToCloudinary(req.file)
-    if (card.photoPublicId) {
-      await deleteFromCloudinary(card.photoPublicId);
-    }
     updateData.photoUrl = result.secure_url;
     updateData.photoPublicId = result.public_id;
   }
 
-  const updatedCard = await Card.findByIdAndUpdate(id, updateData, {
-    new: true,
-    runValidators: true
-  })
+  let updatedCard;
+  try {
+    updatedCard = await Card.findByIdAndUpdate(id, updateData, {
+      returnDocument: "after",
+      runValidators: true
+    })
+  } catch (error) {
+    await deleteFromCloudinary(result?.public_id); // remove the new image
+    throw error;
+  }
+
+  if (!updatedCard) { // deleted while we were updating
+    await deleteFromCloudinary(result?.public_id);
+    return res.status(404).json({
+      success: false,
+      message: "card not found"
+    })
+  }
+
+  // the database is updated, so the old image is safe to delete
+  if (result) await deleteFromCloudinary(card.photoPublicId);
 
   return res.status(200).json({
     success: true,
     message: "card updated successfully",
     card: updatedCard
   })
-
 }
 
 const deleteCard = async (req, res) => {

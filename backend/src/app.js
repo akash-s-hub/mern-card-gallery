@@ -1,6 +1,7 @@
 const express = require("express");
 const cardRouter = require("./routes/card.route");
 const cors = require("cors");
+const errorHandler = require("./middlewares/error.middleware");
 
 const app = express();
 app.use(cors({
@@ -23,6 +24,7 @@ app.get("/api", (req, res) => {
   })
 })
 
-app.use("/api/cards", cardRouter)
+app.use("/api/cards", cardRouter);
+app.use(errorHandler)
 
 module.exports = app;

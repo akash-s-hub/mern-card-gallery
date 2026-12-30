@@ -1,3 +1,5 @@
+const { calculateAge } = require("./calculateAge");
+
 const validateFields = (fields) => {
   const errors = {};
 
@@ -31,15 +33,8 @@ const validateFields = (fields) => {
       errors.dob = "Invalid Date of Birth.";
     } else if (dob > new Date()) {
       errors.dob = "Date of Birth cannot be in the future";
-    }
-  }
-
-  if (fields.age === undefined || fields.age === null || fields.age === "") {
-    errors.age = "Age is required!!";
-  } else {
-    const age = Number(fields.age);
-    if (isNaN(age) || age < 0 || age > 120) {
-      errors.age = "Age must be a valid number between 0 to 120";
+    } else if (calculateAge(fields.dob) > 120) {
+      errors.dob = "Age cannot be more than 120";
     }
   }
 
