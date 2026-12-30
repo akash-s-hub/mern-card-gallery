@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { TextField, SelectField, RadioGroup } from "../components/FormFields"
 import StepButtons from "../components/StepButtons"
@@ -9,6 +10,9 @@ const Step2 = () => {
   const navigate = useNavigate()
   const { formData, setValue, fieldProps, handleSubmit } = useStepForm(2)
   const today = new Date().toLocaleDateString("en-CA") // YYYY-MM-DD
+  // true while the user is still changing the date of birth
+  const [typingDob, setTypingDob] = useState(false)
+  const dobProps = fieldProps("dob")
 
   return (
     <form
@@ -26,8 +30,19 @@ const Step2 = () => {
           required
           max={today}
           value={formData.dob}
-          onChange={(value) => setValue("dob", value)}
-          {...fieldProps("dob")}
+          {...dobProps}
+          error={typingDob ? "" : dobProps.error}
+          onChange={(value) => {
+            setTypingDob(true)
+            setValue("dob", value)
+          }}
+          onBlur={(event) => {
+            setTypingDob(false)
+            dobProps.onBlur(event)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") setTypingDob(false)
+          }}
         />
 
         <TextField
@@ -35,7 +50,7 @@ const Step2 = () => {
           type="number"
           required
           disabled
-          value={formData.age}
+          value={typingDob || formData.age > 120 ? "" : formData.age}
           placeholder="Filled from date of birth"
           {...fieldProps("age")}
         />

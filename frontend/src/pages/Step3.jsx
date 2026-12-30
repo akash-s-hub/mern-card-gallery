@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { TextField, SelectField, TextAreaField, Checkbox } from "../components/FormFields"
+import { TextField, TextAreaField, Checkbox } from "../components/FormFields"
 import StepButtons from "../components/StepButtons"
 import { useStepForm } from "../hooks/useStepForm"
 import { MAX_BIO } from "../utils/validation"

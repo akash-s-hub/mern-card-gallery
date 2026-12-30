@@ -6,8 +6,8 @@ export const MAX_BIO = 300
 
 export const STEP_FIELDS = {
   1: ["fullname", "email", "photo"],
-  2: ["dob", "age", "gender"],
-  3: ["country", "phone", "bio", "newsletter"]
+  2: ["dob", "age", "country", "gender"],
+  3: ["phone", "bio", "newsletter"]
 }
 
 // same calculation as the backend
@@ -50,19 +50,14 @@ const rules = {
     if (age === "") return "Age is filled from your date of birth"
     return Number(age) === ageFromDob(dob) ? "" : "Age must match your date of birth"
   },
-  gender: ({ gender }) => {
-    ["male", "female", "other"].includes(gender) ? "" : "Gender is required"
-  },
-  country: ({ country }) => {
-    (country.trim() ? "" : "Country is required")
-  },
+  gender: ({ gender }) =>
+    ["male", "female", "other"].includes(gender) ? "" : "Gender is required",
+  country: ({ country }) => (country.trim() ? "" : "Country is required"),
   phone: ({ phone }) => {
     if (!phone.trim()) return "Phone number is required"
     return PHONE_REGEX.test(phone) ? "" : "Phone number must be exactly 10 digits"
   },
-  bio: ({ bio }) => {
-    bio.length > MAX_BIO ? `Bio must be ${MAX_BIO} characters or less` : ""
-  }
+  bio: ({ bio }) => (bio.length > MAX_BIO ? `Bio must be ${MAX_BIO} characters or less` : "")
 }
 
 // returns only the fields that have errors, in screen order
@@ -73,4 +68,12 @@ export const validateStep = (step, data) => {
     if (message) errors[name] = message
   })
   return errors
+}
+
+// first form step (1, 2 or 3) that still has errors, or null if all are complete
+export const firstIncompleteStep = (data) => {
+  // age is worked out from dob here, so an old saved age can't block the user
+  const fresh = { ...data, age: ageFromDob(data.dob) }
+  const step = [1, 2, 3].find((n) => Object.keys(validateStep(n, fresh)).length > 0)
+  return step ?? null
 }

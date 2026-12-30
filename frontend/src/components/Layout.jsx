@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import Header from './Header'
+import StepProgress from './StepProgress'
 import { useForm } from '../context/FormContext'
 import { useSyncAge } from '../hooks/useSyncAge'
 
@@ -11,7 +12,12 @@ const Layout = () => {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <Header />
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-6">
-        {isRestored ? <Outlet /> : <p role="status">Loading your draft…</p>}
+        {isRestored ? (
+          <>
+            <StepProgress />
+            <Outlet />
+          </>
+        ) : <p role="status">Loading your draft…</p>}
       </main>
     </div>
   )

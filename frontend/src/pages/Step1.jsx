@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { TextField, FileField } from "../components/FormFields"
 import PhotoPreview from "../components/PhotoPreview"
@@ -7,6 +8,14 @@ import { useStepForm } from "../hooks/useStepForm"
 const Step1 = () => {
   const navigate = useNavigate()
   const { formData, setValue, fieldProps, handleSubmit } = useStepForm(1)
+  // changing the key gives us a fresh, empty file input
+  const [fileKey, setFileKey] = useState(0)
+
+  const removePhoto = () => {
+    setValue("photo", null) // also deletes it from IndexedDB
+    setValue("photoUrl", "")
+    setFileKey((key) => key + 1)
+  }
 
   return (
     <form
@@ -44,7 +53,7 @@ const Step1 = () => {
         onChange={(file) => setValue("photo", file)}
         {...fieldProps("photo")}
       />
-      <PhotoPreview photo={formData.photo} photoUrl={formData.photoUrl} />
+      <PhotoPreview photo={formData.photo} photoUrl={formData.photoUrl} onRemove={removePhoto} />
 
       <StepButtons />
     </form>
