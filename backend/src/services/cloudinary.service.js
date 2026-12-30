@@ -7,7 +7,6 @@ cloudinary.config({
 });
 
 async function uploadToCloudinary(file, path) {
-  console.log("uploading...");
   return new Promise((resolve, reject) => {
     const folder = path ? `trial-app-1/${path}` : `trial-app-1`;
 
