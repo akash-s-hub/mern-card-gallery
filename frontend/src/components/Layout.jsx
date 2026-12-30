@@ -1,12 +1,17 @@
 import { Outlet } from 'react-router-dom'
 import Header from './Header'
+import { useForm } from '../context/FormContext'
+import { useSyncAge } from '../hooks/useSyncAge'
 
 const Layout = () => {
+  const { isRestored } = useForm();
+  useSyncAge();
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <Header />
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-6">
-        <Outlet />
+        {isRestored ? <Outlet /> : <p role="status">Loading your draft…</p>}
       </main>
     </div>
   )
