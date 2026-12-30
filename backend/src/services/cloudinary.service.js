@@ -17,7 +17,6 @@ async function uploadToCloudinary(file, path) {
           console.error("cloudinary upload error: ", error);
           return reject(error);
         }
-        console.log("upload successful");
         resolve(result);
       }
     );

@@ -1,11 +1,5 @@
-import React from 'react'
-
 const Step1 = () => {
-  return (
-    <div>
-
-    </div>
-  )
+  return <h1 className="text-2xl font-bold">Step 1: Personal details</h1>
 }
 
 export default Step1
