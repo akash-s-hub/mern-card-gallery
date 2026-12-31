@@ -18,7 +18,7 @@ const App = () => {
         <Toaster position="top-center" />
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<Navigate to="/step1" replace />} />
+            <Route path="/" element={<Navigate to="/cards" replace />} />
             <Route path="/step1" element={<Step1 />} />
             <Route path="/step2" element={<StepGuard page={2}><Step2 /></StepGuard>} />
             <Route path="/step3" element={<StepGuard page={3}><Step3 /></StepGuard>} />
