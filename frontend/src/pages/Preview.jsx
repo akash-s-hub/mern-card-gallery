@@ -2,6 +2,7 @@ import { startTransition, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import toast from "react-hot-toast"
 import PhotoPreview from "../components/PhotoPreview"
+import SavingDialog from "../components/SavingDialog"
 import { createCard, updateCard } from "../api/cards"
 import { useForm } from "../context/FormContext"
 import { getErrorMessage } from "../utils/getErrorMessage"
@@ -23,11 +24,11 @@ const formatDate = (value) =>
 
 // one block per form step, with its own Edit link
 const Section = ({ title, to, disabled, rows, errors }) => (
-  <section className="rounded border border-gray-200 bg-white p-4">
+  <section className="panel">
     <div className="mb-2 flex items-center justify-between">
       <h2 className="font-semibold">{title}</h2>
       {!disabled && (
-        <Link to={to} className="text-sm font-medium text-blue-600 hover:underline">
+        <Link to={to} className="text-sm font-medium text-indigo-600 hover:underline">
           Edit<span className="sr-only"> {title}</span>
         </Link>
       )}
@@ -63,7 +64,10 @@ const Preview = () => {
       // same kind of update as navigate, so the route guard never sees an empty form
       startTransition(() => resetForm())
     } catch (error) {
-      const message = getErrorMessage(error)
+      const gone = editingId && error.response?.status === 404
+      const message = gone
+        ? "This card no longer exists. Press “Cancel edit” above to leave."
+        : getErrorMessage(error)
       setFailure({ message, errors: error.response?.data?.errors ?? {} })
       toast.error(message)
       setSaving(false)
@@ -75,7 +79,7 @@ const Preview = () => {
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold">{editingId ? "Preview your changes" : "Preview your card"}</h1>
+      <h1 className="page-title">{editingId ? "Preview your changes" : "Preview your card"}</h1>
       <p className="text-sm text-gray-600">Check your details. Nothing is saved until you confirm.</p>
 
       <Section title="Personal details" to="/step1" {...shared} rows={[
@@ -105,11 +109,11 @@ const Preview = () => {
 
       <div className="flex justify-between">
         <button type="button" onClick={() => navigate("/step3")} disabled={saving}
-          className="rounded border border-gray-300 px-4 py-2 disabled:opacity-50">
+          className="btn btn-secondary">
           Back
         </button>
         <button type="button" onClick={handleConfirm} disabled={saving}
-          className="flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-70">
+          className="btn btn-primary">
           {saving && (
             <span aria-hidden="true"
               className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -117,11 +121,7 @@ const Preview = () => {
           {saving ? "Saving…" : failure ? "Try again" : editingId ? "Confirm and update" : "Confirm and save"}
         </button>
       </div>
-      {saving && (
-        <p role="status" className="text-right text-sm text-gray-600">
-          This can take up to a minute if the server was asleep.
-        </p>
-      )}
+      {saving && <SavingDialog />}
     </div>
   )
 }

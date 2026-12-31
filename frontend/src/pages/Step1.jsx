@@ -20,8 +20,8 @@ const Step1 = () => {
     <form
       noValidate
       onSubmit={handleSubmit(() => navigate("/step2"))}
-      className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold">
+      className="panel mx-auto max-w-md space-y-4">
+      <h1 className="page-title">
         Step 1: Personal details
       </h1>
 

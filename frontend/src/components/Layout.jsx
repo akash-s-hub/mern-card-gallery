@@ -10,7 +10,7 @@ const Layout = () => {
   useSyncAge();
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <Header />
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-6">
         {isRestored ? (

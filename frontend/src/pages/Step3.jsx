@@ -10,9 +10,11 @@ const Step3 = () => {
 
   return (
     <form
+      className="panel mx-auto max-w-md space-y-4"
       noValidate
-      onSubmit={handleSubmit(() => navigate("/preview"))} className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold">
+      onSubmit={handleSubmit(() => navigate("/preview"))}
+    >
+      <h1 className="page-title">
         Step 3: Contact and preferences
       </h1>
 

@@ -6,11 +6,11 @@ const StepButtons = ({ back }) => {
   return (
     <div className="flex justify-between">
       {back ? (
-        <button type="button" onClick={() => navigate(back)} className="rounded border border-gray-300 px-4 py-2">
+        <button type="button" onClick={() => navigate(back)} className="btn btn-secondary" >
           Back
         </button>
       ) : <span />}
-      <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">Next</button>
+      <button type="submit" className="btn btn-secondary" >Next</button>
     </div>
   )
 }

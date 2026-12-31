@@ -76,7 +76,7 @@ const Cards = () => {
 
   const createButton = (
     <button type="button" onClick={handleCreate}
-      className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white">
+      className="btn btn-primary">
       Create card
     </button>
   )
@@ -87,7 +87,7 @@ const Cards = () => {
       <div role="alert" className="rounded border border-red-300 bg-red-50 p-6 text-center">
         <p className="text-red-700">{error}</p>
         <button type="button" onClick={retry}
-          className="mt-3 rounded border border-red-300 bg-white px-4 py-2">
+          className="btn btn-danger-outline mt-3">
           Retry
         </button>
       </div>
@@ -96,7 +96,7 @@ const Cards = () => {
     content = (
       <div role="status" className="py-12 text-center text-gray-600">
         <span aria-hidden="true"
-          className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+          className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
         Loading cards… This can take up to a minute if the server was asleep.
       </div>
     )
@@ -118,7 +118,7 @@ const Cards = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Saved cards</h1>
+        <h1 className="page-title">Saved cards</h1>
         {cards?.length > 0 && createButton}
       </div>
 

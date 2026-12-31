@@ -1,6 +1,6 @@
 import { useId } from "react"
 
-const inputClass = "w-full rounded border border-gray-300 bg-white px-3 py-2 focus:outline-2 focus:outline-blue-600 aria-[invalid=true]:border-red-500"
+const inputClass = "input"
 
 const Required = () => <span className="text-red-600" aria-hidden="true"> *</span>
 
@@ -125,6 +125,7 @@ export const RadioGroup = ({ label, name, required, error, options, value, onCha
             key={option}
             className="flex items-center gap-2 capitalize">
             <input
+              className="accent-indigo-600"
               type="radio"
               name={name}
               value={option}
@@ -144,7 +145,9 @@ export const RadioGroup = ({ label, name, required, error, options, value, onCha
 
 export const Checkbox = ({ label, name, checked, onChange }) => (
   <label className="flex items-center gap-2">
-    <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <input
+      className="accent-indigo-600"
+      type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} />
     {label}
   </label>
 )

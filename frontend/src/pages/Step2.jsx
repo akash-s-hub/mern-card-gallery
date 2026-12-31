@@ -16,10 +16,11 @@ const Step2 = () => {
 
   return (
     <form
+      className="panel mx-auto max-w-md space-y-4"
       noValidate
       onSubmit={handleSubmit(() => navigate("/step3"))}
-      className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold">
+    >
+      <h1 className="page-title">
         Step 2: More about you
       </h1>
 

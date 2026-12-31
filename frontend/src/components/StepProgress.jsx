@@ -27,7 +27,7 @@ const StepProgress = () => {
           const reachable = number <= incomplete
 
           const circle = current
-            ? "bg-blue-600 text-white"
+            ? "bg-indigo-600 text-white"
             : done ? "bg-green-600 text-white" : "bg-gray-200 text-gray-600"
 
           const content = (
