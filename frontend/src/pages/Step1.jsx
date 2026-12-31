@@ -13,7 +13,6 @@ const Step1 = () => {
 
   const removePhoto = () => {
     setValue("photo", null) // also deletes it from IndexedDB
-    setValue("photoUrl", "")
     setFileKey((key) => key + 1)
   }
 
@@ -48,13 +47,13 @@ const Step1 = () => {
       />
 
       <FileField
+        key={fileKey}
         label={formData.photo || formData.photoUrl ? "Change photo" : "Photo"}
         required
         onChange={(file) => setValue("photo", file)}
         {...fieldProps("photo")}
       />
-      <PhotoPreview photo={formData.photo} photoUrl={formData.photoUrl} onRemove={removePhoto} />
-
+      <PhotoPreview photo={formData.photo} photoUrl={formData.photoUrl} onRemove={formData.photo ? removePhoto : undefined} />
       <StepButtons />
     </form>
   )

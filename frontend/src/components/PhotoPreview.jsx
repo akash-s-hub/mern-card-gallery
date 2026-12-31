@@ -17,10 +17,12 @@ const PhotoPreview = ({ photo, photoUrl, onRemove }) => {
     <div className="relative w-fit">
       <img ref={imgRef} src={photo ? undefined : photoUrl} alt="Selected photo preview"
         className="h-32 w-32 rounded border border-gray-300 object-cover" />
-      <button type="button" onClick={onRemove} aria-label="Remove photo" title="Remove photo"
-        className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white">
-        ✕
-      </button>
+      {onRemove && (
+        <button type="button" onClick={onRemove} aria-label="Remove photo" title="Remove photo"
+          className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white">
+          ✕
+        </button>
+      )}
     </div>
   )
 }
